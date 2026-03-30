@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frameworks CSS: De Bootstrap a Tailwind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* ==========================================================================
+           VARIABLES & RESET
+           ========================================================================== */
+        :root {
+            --bg-base: #FFC820;       
+            --text-main: #111827;     
+            --text-muted: #374151;    
+            --brand-bootstrap: #5b21b6; 
+            --brand-tailwind: #0284c7;  
+            --contrast-bg: #111827;   
+            --contrast-text: #f9fafb; 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==========================================================================
+           SISTEMA DE DIAPOSITIVAS
+           ========================================================================== */
+        #deck {
+            position: relative;
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 60px 10%; 
+            opacity: 0;
+            transform: translateX(50vw);
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+            visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        .slide.past { transform: translateX(-50vw); }
+
+        /* ==========================================================================
+           CONTENIDO Y TEXTO
+           ========================================================================== */
+        .title { font-size: 3.5rem; line-height: 1.1; margin-bottom: 24px; font-weight: 800; letter-spacing: -0.05em;}
+        .subtitle { font-size: 1.5rem; color: var(--text-muted); line-height: 1.4; font-weight: 400;}
+        .header { margin-bottom: 30px; padding-bottom: 10px; border-bottom: 3px solid var(--text-main); display: inline-block;}
+        .header h2 { font-size: 2.4rem; display: flex; align-items: center; gap: 15px; font-weight: 800;}
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+        .text-body { font-size: 1.2rem; line-height: 1.6; font-weight: 500; }
+        .text-body ul, .text-body ol { list-style: none; padding-left: 0; margin-top: 15px;}
+        .text-body li { margin-bottom: 12px; position: relative; padding-left: 35px;}
+        .text-body li::before { content: '→'; position: absolute; left: 0; font-weight: 800; color: var(--text-main); }
+
+        .highlight-rem { color: #b91c1c; font-weight: 700; }
+        .highlight-bs { color: var(--brand-bootstrap); font-weight: 700;}
+        .highlight-tw { color: var(--brand-tailwind); font-weight: 700;}
+
+        pre { background: var(--contrast-bg); padding: 20px; border-radius: 12px; margin-top: 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        code { font-family: 'Fira Code', monospace; font-size: 0.9rem; color: #f8fafc; }
+        .c-comment { color: #6b7280; font-style: italic; }
+
+        .badge { display: inline-block; padding: 5px 12px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; background: var(--contrast-bg); color: var(--bg-base); margin-bottom: 10px;}
+
+        /* ==========================================================================
+           NAVEGACIÓN (CORREGIDA)
+           ========================================================================== */
+        .nav-bar { 
+            position: fixed; 
+            bottom: 30px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            background: var(--contrast-bg); 
+            padding: 12px 24px; 
+            border-radius: 50px; 
+            z-index: 100;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+        
+        .nav-btn { 
+            background: rgba(255, 255, 255, 0.05); 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--contrast-text); 
+            font-size: 14px; 
+            cursor: pointer; 
+            padding: 10px 20px; 
+            border-radius: 30px; 
+            font-weight: 700; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-btn:hover:not(:disabled) { 
+            background: rgba(255, 255, 255, 0.2); 
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .nav-btn:disabled { 
+            opacity: 0.2; 
+            cursor: not-allowed;
+        }
+
+        .slide-counter { 
+            font-family: 'Fira Code', monospace; 
+            color: #9ca3af; 
+            font-size: 13px; 
+            min-width: 70px; 
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="deck">
+
+        <!-- SLIDE 1: PORTADA -->
+        <div class="slide active" style="text-align: center; align-items: center;">
+            <div style="font-size: 4rem; margin-bottom: 20px;">
+                <i class="fa-brands fa-bootstrap highlight-bs"></i>
+                <i class="fa-solid fa-wind highlight-tw" style="margin-left: 20px;"></i>
+            </div>
+            <h1 class="title">Maquetación Moderna 2026</h1>
+            <p class="subtitle">Estructuras, Frameworks y Unidades de Medida</p>
+        </div>
+
+        <!-- SLIDE 2: AGENDA -->
+        <div class="slide">
+            <div class="header"><h2><i class="fa-solid fa-list-ul"></i> Agenda del Día</h2></div>
+            <div class="text-body" style="max-width: 800px;">
+                <ol style="line-height: 2.2; font-size: 1.4rem; padding-left: 40px;">
+                    <li><strong>Fundamentos:</strong> Unidades de Medida (px vs em vs rem).</li>
+                    <li><strong>Paradigmas:</strong> Componentes vs Utilidades Atómicas.</li>
+                    <li><strong>El Mercado 2026:</strong> Tendencias y Líderes.</li>
+                    <li><strong>Inmersión Bootstrap:</strong> Grid, Breakpoints y Componentes.</li>
+                    <li><strong>Interactividad:</strong> Atributos Data-BS y JS.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: PX VS EM VS REM -->
+        <div class="slide">
+            <div class="header"><h2><i class="fa-solid fa-ruler-combined"></i> Entendiendo las Unidades</h2></div>
+            <div class="grid-2">
+                <div class="text-body">
+                    <p>Para maquetar interfaces modernas debemos elegir bien nuestra unidad de medida:</p>
+                    <ul>
+                        <li><strong style="color: #4b5563;">px (Píxel):</strong> Estático. No cambia si el usuario ajusta el tamaño de fuente de su sistema.</li>
+                        <li><strong style="color: #2563eb;">em:</strong> Relativo al padre. Puede volverse impredecible en estructuras anidadas.</li>
+                        <li><strong class="highlight-rem">rem (Root em):</strong> Relativo a la raíz (<code>html</code>). Es la unidad de oro para la web actual.</li>
+                    </ul>
+                </div>
+                <div>
+                    <span class="badge">Referencia Técnica</span>
+                    <pre><code><span class="c-comment">/* Base: 16px (estándar) */</span>
+
+.text-sm { font-size: 0.875rem; } <span class="c-comment">/* 14px */</span>
+.text-md { font-size: 1rem; }    <span class="c-comment">/* 16px */</span>
+.text-xl { font-size: 1.25rem; } <span class="c-comment">/* 20px */</span></code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: IMPORTANCIA DE REM -->
+        <div class="slide" style="text-align: center; align-items: center;">
+            <h2 class="title" style="font-size: 3rem;">¿Por qué <span class="highlight-rem">rem</span> es vital?</h2>
+            <div class="grid-2" style="text-align: left; margin-top: 30px;">
+                <div class="text-body">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-universal-access"></i> Accesibilidad</h3>
+                    <p>Permite que el sitio web respete las preferencias del usuario. Si alguien necesita fuentes más grandes por salud visual, el sitio escalará armónicamente.</p>
+                </div>
+                <div class="text-body">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-expand-arrows-alt"></i> Mantenibilidad</h3>
+                    <p>Tanto <strong>Bootstrap</strong> como <strong>Tailwind</strong> usan <code>rem</code> para paddings y márgenes. Cambiando un solo valor en la raíz, todo el diseño se ajusta proporcionalmente.</p>
+                </div>
+            </div>
+            <div class="badge" style="margin-top: 40px; font-size: 1rem; padding: 12px 25px;">Fórmula: px deseados / 16 = valor rem</div>
+        </div>
+
+        <!-- SLIDE 5: PARADIGMAS -->
+        <div class="slide">
+            <div class="header"><h2><i class="fa-solid fa-shuffle"></i> Paradigmas CSS</h2></div>
+            <div class="grid-2">
+                <div class="text-body">
+                    <p>La industria actual se divide en dos filosofías de construcción:</p>
+                    <ul style="margin-top: 20px;">
+                        <li><strong>Componentes (Bootstrap):</strong> Enfoque semántico. Clases como <code>.card</code> o <code>.btn</code> que inyectan mucho estilo de golpe.</li>
+                        <li><strong>Utilidades (Tailwind):</strong> Enfoque atómico. Clases que hacen una sola cosa (<code>.flex</code>, <code>.m-4</code>, <code>.text-center</code>).</li>
+                    </ul>
+                </div>
+                <div style="text-align: center; opacity: 0.15;">
+                    <i class="fa-solid fa-layer-group" style="font-size: 12rem;"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: COMPONENTES -->
+        <div class="slide">
+            <div class="header"><h2><i class="fa-solid fa-layer-group highlight-bs"></i> Bootstrap: Componentes</h2></div>
+            <div class="grid-2">
+                <div class="text-body">
+                    <p>Prioriza la velocidad de desarrollo mediante abstracciones pre-diseñadas.</p>
+                    <ul>
+                        <li><strong>HTML Limpio:</strong> Pocas clases para mucho diseño.</li>
+                        <li><strong>Estandarización:</strong> Ideal para equipos grandes y apps administrativas.</li>
+                    </ul>
+                </div>
+                <div>
+                    <span class="badge">Ejemplo</span>
+                    <pre><code>&lt;<span class="c-tag">button</span> <span class="c-attr">class</span>=<span class="c-val">"btn btn-primary"</span>&gt;
+  Guardar
+&lt;/<span class="c-tag">button</span>&gt;</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: UTILIDADES -->
+        <div class="slide">
+            <div class="header"><h2><i class="fa-solid fa-atom highlight-tw"></i> Tailwind: Utilidades</h2></div>
+            <div class="grid-2">
+                <div class="text-body">
+                    <p>Prioriza la personalización extrema y el rendimiento.</p>
+                    <ul>
+                        <li><strong>Cero CSS propio:</strong> No escribes archivos <code>.css</code>.</li>
+                        <li><strong>Control Total:</strong> Tú decides el padding, color y sombra exactos en cada elemento.</li>
+                    </ul>
+                </div>
+                <div>
+                    <span class="badge">Ejemplo</span>
+                    <pre><code>&lt;<span class="c-tag">button</span> <span class="c-attr">class</span>=<span class="c-val">"bg-blue-600 text-white 
+  p-2 rounded hover:bg-blue-700"</span>&gt;
+  Guardar
+&lt;/<span class="c-tag">button</span>&gt;</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: MERCADO -->
+        <div class="slide">
+            <div class="header"><h2><i class="fa-solid fa-chart-pie"></i> El Mercado en 2026</h2></div>
+            <div class="grid-2">
+                <div class="text-body">
+                    <h3 class="highlight-tw">Tailwind CSS (~75%)</h3>
+                    <p>Dominio en Startups y proyectos modernos de React/Next.js.</p>
+                    <h3 class="highlight-bs" style="margin-top: 30px;">Bootstrap (~20%)</h3>
+                    <p>Inamovible en banca, sistemas gubernamentales e intranets corporativas.</p>
+                </div>
+                <div style="text-align: center;"><i class="fa-solid fa-briefcase" style="font-size: 10rem; opacity: 0.1;"></i></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: TENDENCIAS -->
+        <div class="slide center-content" style="text-align: center; align-items: center;">
+            <h2 class="title">Ecosistema Actual</h2>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; width: 100%; margin-top: 40px;">
+                <div><i class="fa-solid fa-wind highlight-tw" style="font-size: 4rem;"></i><h3>Tailwind</h3></div>
+                <div><i class="fa-brands fa-bootstrap highlight-bs" style="font-size: 4rem;"></i><h3>Bootstrap</h3></div>
+                <div><i class="fa-solid fa-cubes" style="font-size: 4rem;"></i><h3>shadcn/ui</h3></div>
+                <div><i class="fa-brands fa-react" style="color:#0284c7; font-size: 4rem;"></i><h3>MUI</h3></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: POR QUÉ BOOTSTRAP -->
+        <div class="slide">
+            <div class="header"><h2><i class="fa-solid fa-graduation-cap"></i> ¿Por qué Bootstrap hoy?</h2></div>
+            <div class="text-body">
+                <ul>
+                    <li><strong>Didáctica:</strong> Enseña perfectamente el concepto de Grid de 12 columnas.</li>
+                    <li><strong>Rapidez:</strong> Resultados profesionales sin ser un experto en diseño.</li>
+                    <li><strong>Legado:</strong> Hay millones de líneas de código que mantener en este framework.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: ORIGEN -->
+        <div class="slide">
+            <div class="header"><h2><i class="fa-brands fa-bootstrap highlight-bs"></i> Historia en 10 seg</h2></div>
+            <div class="grid-2">
+                <div class="text-body">
+                    <p>Creado en Twitter (2010) para unificar su interfaz interna.</p>
+                    <p style="margin-top: 15px;">Fue el responsable de globalizar el concepto de <strong>Mobile-First</strong>.</p>
+                </div>
+                <div style="text-align: center;"><i class="fa-brands fa-bootstrap highlight-bs" style="font-size: 12rem;"></i></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: GRID -->
+        <div class="slide">
+            <div class="header"><h2><i class="fa-solid fa-table-columns"></i> El Sistema de 12 Columnas</h2></div>
+            <div class="grid-2">
+                <div class="text-body">
+                    <p>La jerarquía sagrada:</p>
+                    <ol>
+                        <li><code>.container</code> (Contenedor)</li>
+                        <li><code>.row</code> (Fila/Flex)</li>
+                        <li><code>.col-*</code> (Columnas)</li>
+                    </ol>
+                </div>
+                <pre><code>&lt;div class="row"&gt;
+  &lt;div class="col-8"&gt;Principal (8)&lt;/div&gt;
+  &lt;div class="col-4"&gt;Sidebar (4)&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: RESPONSIVIDAD -->
+        <div class="slide">
+            <div class="header"><h2><i class="fa-solid fa-mobile-screen"></i> Breakpoints</h2></div>
+            <div class="text-body">
+                <p>Uso de infijos para cambiar el diseño según el dispositivo:</p>
+                <div style="margin: 20px 0;">
+                    <span class="badge">col- (Móvil)</span>
+                    <span class="badge">col-md- (Tablet)</span>
+                    <span class="badge">col-lg- (Escritorio)</span>
+                </div>
+                <pre><code>&lt;div class="col-12 col-lg-6"&gt;
+  Ocupo todo en móvil, mitad en desktop.
+&lt;/div&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- SLIDE 14: INTERACTIVIDAD -->
+        <div class="slide center-content" style="text-align: center; align-items: center;">
+            <div class="header"><h2><i class="fa-solid fa-bolt"></i> Interactividad Moderna</h2></div>
+            <p class="text-body">Bootstrap 5 usa Vanilla JS (sin jQuery).</p>
+            <p class="badge" style="margin-top: 20px;">Atributos data-bs-*</p>
+            <p style="margin-top: 20px; font-weight: 700; font-size: 1.4rem;">Modales, Tooltips, Navbars y más.</p>
+            <i class="fa-solid fa-laptop-code" style="font-size: 8rem; margin-top: 40px; opacity: 0.1;"></i>
+        </div>
+
+    </div>
+
+    <!-- CONTROLES -->
+    <div class="nav-bar">
+        <button id="prevBtn" class="nav-btn"><i class="fa-solid fa-arrow-left"></i> Anterior</button>
+        <div id="counter" class="slide-counter">1 / 14</div>
+        <button id="nextBtn" class="nav-btn">Siguiente <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const counter = document.getElementById('counter');
+            
+            let current = 0;
+            const total = slides.length;
+
+            function updateUI() {
+                slides.forEach((slide, index) => {
+                    slide.classList.remove('active', 'past');
+                    if (index === current) {
+                        slide.classList.add('active');
+                    } else if (index < current) {
+                        slide.classList.add('past');
+                    }
+                });
+
+                // Actualizar contador y botones
+                counter.innerText = `${current + 1} / ${total}`;
+                prevBtn.disabled = (current === 0);
+                nextBtn.disabled = (current === total - 1);
+            }
+
+            function navigate(direction) {
+                if (direction === 'next' && current < total - 1) {
+                    current++;
+                } else if (direction === 'prev' && current > 0) {
+                    current--;
+                }
+                updateUI();
+            }
+
+            // Click Events
+            nextBtn.onclick = () => navigate('next');
+            prevBtn.onclick = () => navigate('prev');
+
+            // Keyboard Support
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate('next');
+                } else if (e.key === 'ArrowLeft') {
+                    navigate('prev');
+                }
+            });
+
+            // Initial render
+            updateUI();
+        });
+    </script>
+</body>
+</html>
